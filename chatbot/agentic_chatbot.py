@@ -1,9 +1,10 @@
+import os
+
 import chainlit as cl
 import dotenv
 from agents import InputGuardrailTripwireTriggered, Runner, SQLiteSession
-from openai.types.responses import ResponseTextDeltaEvent
-
 from nutrition_agent import nutrition_agent
+from openai.types.responses import ResponseTextDeltaEvent
 
 dotenv.load_dotenv()
 
@@ -48,3 +49,15 @@ async def on_message(message: cl.Message):
                         event.data.item.arguments}")
 
     await msg.update()
+
+
+@cl.password_auth_callback
+def auth_callback(username: str, password: str):
+    if (username, password) == (os.getenv("CHAINLIT_USERNAME"),
+                                os.getenv("CHAINLIT_PASSWORD")):
+        return cl.User(
+            identifier="Student",
+            metadata={"role": "student", "provider": "credentials"},
+        )
+    else:
+        return None
