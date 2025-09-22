@@ -3,7 +3,7 @@ import os
 import chainlit as cl
 import dotenv
 from agents import InputGuardrailTripwireTriggered, Runner, SQLiteSession
-from nutrition_agent import nutrition_agent
+from nutrition_agent import exa_search_mcp, nutrition_agent
 from openai.types.responses import ResponseTextDeltaEvent
 
 dotenv.load_dotenv()
@@ -13,6 +13,8 @@ dotenv.load_dotenv()
 async def on_chat_start():
     session = SQLiteSession("conversation_history")
     cl.user_session.set("agent_session", session)
+    # This is the only change in this file compared to the chatbot/agentic_chatbot.py file
+    await exa_search_mcp.connect()
 
 
 @cl.on_message
